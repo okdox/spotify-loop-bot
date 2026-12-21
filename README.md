@@ -45,7 +45,7 @@ flowchart LR
 
 ## Setup (short version)
 
-Requires Spotify Premium.
+Requires Spotify Premium. **New to this? Follow the full beginner guide: [SETUP_GUIDE.md](SETUP_GUIDE.md).**
 
 1. Create an app at the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) with redirect URI `http://127.0.0.1:8888/callback`.
 2. Copy `.env.example` to `.env` and fill in your client ID, secret and playlist.
