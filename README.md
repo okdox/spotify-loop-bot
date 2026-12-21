@@ -4,8 +4,13 @@
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 ![Spotify](https://img.shields.io/badge/Spotify-Web%20API-1DB954?logo=spotify&logoColor=white)
 ![DigitalOcean](https://img.shields.io/badge/Hosted%20on-DigitalOcean-0080FF?logo=digitalocean&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 A small bot that keeps a Spotify playlist playing on loop 24/7 on a cloud server, so music keeps running on my account even when my computer is off.
+
+<p align="center">
+  <img src="screenshot.jpg" alt="Spotify showing loopbot as the active device, playing a song" width="320">
+</p>
 
 ## How it works
 
@@ -29,9 +34,14 @@ flowchart LR
   - When I stop, it resumes the loop after a short wait.
 - **Deployment:** the bot runs in Docker with `restart: unless-stopped`; the player runs as systemd user services, so everything comes back after a reboot.
 
-## Why the official app?
+## The problem I hit (and how I solved it)
 
-I first used librespot (an open-source Spotify Connect client). It connected fine, but Spotify refused to send audio decryption keys to my account ("audio key error"), so every track skipped after a few seconds. Running the official client on the server avoids that.
+1. **First try: librespot.** I ran librespot, an open-source Spotify Connect client, on the server. It logged in and showed up as a device, but songs skipped after 5 to 10 seconds.
+2. **Wrong guess: playback speed.** I thought audio sent to `/dev/null` was playing faster than real time, so I rate-limited it with `pv`. Songs still skipped.
+3. **Reading the logs.** Every track said `error audio key 0 1` and then `Skipping to next track`. Spotify was refusing to send the decryption key for each song. This is a known issue that hits some (mostly newer) accounts, with no fix on librespot's side.
+4. **The fix: run the real app.** I installed the official Spotify desktop app on the server with a virtual screen (Xvfb) and a virtual sound card (PulseAudio). The official client gets its keys normally.
+5. **One more wall: memory.** On a 512 MB server the app sat on its loading screen forever. Upgrading to 2 GB fixed it.
+6. **Last detail.** The Web API returned `404` when told to play on an idle desktop app, so the bot now transfers playback to the device first, then presses play.
 
 ## Setup (short version)
 
@@ -60,4 +70,8 @@ Requires Spotify Premium.
 
 Python, spotipy, Docker, systemd, Xvfb, PulseAudio, DigitalOcean.
 
-Personal project. Not affiliated with Spotify.
+## License
+
+[MIT](LICENSE)
+
+Personal listening-automation project. Not affiliated with Spotify.
