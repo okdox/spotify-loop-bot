@@ -1,0 +1,9 @@
+services:
+  loopbot:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TOKEN_CACHE: /data/.spotify_cache
+    volumes:
+      - ./data:/data
